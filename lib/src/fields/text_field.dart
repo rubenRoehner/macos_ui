@@ -1439,7 +1439,8 @@ class _MacosTextFieldState extends State<MacosTextField>
             }
             return focusedDecoration.border;
           }(),
-          color: focusedDecoration.color ?? const Color(0x00000000),
+          // The unfocused halo box only reserves the halo's room.
+          color: const Color(0x00000000),
         );
 
         final Color selectionColor = MacosTheme.of(
@@ -1534,9 +1535,9 @@ class _MacosTextFieldState extends State<MacosTextField>
                   ? focusedDecoration
                   : focusedPlaceholderDecoration,
               child: Container(
-                decoration: _effectiveFocusNode.hasFocus
-                    ? null
-                    : effectiveDecoration,
+                // The halo sits outside the field, as the macOS focus ring
+                // does, so the field keeps its own decoration while focused.
+                decoration: effectiveDecoration,
                 child: _selectionGestureDetectorBuilder.buildGestureDetector(
                   behavior: HitTestBehavior.translucent,
                   child: Align(
