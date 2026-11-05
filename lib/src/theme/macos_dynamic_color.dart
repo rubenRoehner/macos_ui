@@ -1,3 +1,5 @@
+import 'dart:ui' show ColorSpace;
+
 import 'package:flutter/cupertino.dart';
 
 import 'macos_theme.dart';
@@ -127,6 +129,10 @@ extension MacosDynamicColor on CupertinoDynamicColor {
   }
 }
 
+/// A [CupertinoDynamicColor] resolved by [MacosDynamicColor.resolve].
+///
+/// It keeps every variant of the dynamic color, while all of its [Color]
+/// members, the alpha channel included, report [resolvedColor].
 class ResolvedMacosDynamicColor extends CupertinoDynamicColor {
   const ResolvedMacosDynamicColor(
     this.resolvedColor,
@@ -152,6 +158,13 @@ class ResolvedMacosDynamicColor extends CupertinoDynamicColor {
 
   final Color resolvedColor;
 
+  // `CupertinoDynamicColor` delegates these members to the color it was
+  // constructed with, which is the light [color] here. Each of them reports
+  // [resolvedColor] instead. `value` also drives `==` and `hashCode`.
+
+  @override
+  double get a => resolvedColor.a;
+
   @override
   double get r => resolvedColor.r;
 
@@ -160,4 +173,68 @@ class ResolvedMacosDynamicColor extends CupertinoDynamicColor {
 
   @override
   double get b => resolvedColor.b;
+
+  @override
+  ColorSpace get colorSpace => resolvedColor.colorSpace;
+
+  @override
+  int toARGB32() => resolvedColor.toARGB32();
+
+  @Deprecated('Use toARGB32.')
+  @override
+  int get value => resolvedColor.toARGB32();
+
+  @Deprecated('Use (*.a * 255.0).round().clamp(0, 255).')
+  @override
+  int get alpha => (resolvedColor.a * 255.0).round().clamp(0, 255);
+
+  @Deprecated('Use (*.r * 255.0).round().clamp(0, 255).')
+  @override
+  int get red => (resolvedColor.r * 255.0).round().clamp(0, 255);
+
+  @Deprecated('Use (*.g * 255.0).round().clamp(0, 255).')
+  @override
+  int get green => (resolvedColor.g * 255.0).round().clamp(0, 255);
+
+  @Deprecated('Use (*.b * 255.0).round().clamp(0, 255).')
+  @override
+  int get blue => (resolvedColor.b * 255.0).round().clamp(0, 255);
+
+  @Deprecated('Use .a.')
+  @override
+  double get opacity => resolvedColor.a;
+
+  @override
+  double computeLuminance() => resolvedColor.computeLuminance();
+
+  @override
+  Color withValues({
+    double? alpha,
+    double? red,
+    double? green,
+    double? blue,
+    ColorSpace? colorSpace,
+  }) => resolvedColor.withValues(
+    alpha: alpha,
+    red: red,
+    green: green,
+    blue: blue,
+    colorSpace: colorSpace,
+  );
+
+  @override
+  Color withAlpha(int a) => resolvedColor.withAlpha(a);
+
+  @override
+  Color withRed(int r) => resolvedColor.withRed(r);
+
+  @override
+  Color withGreen(int g) => resolvedColor.withGreen(g);
+
+  @override
+  Color withBlue(int b) => resolvedColor.withBlue(b);
+
+  @Deprecated('Use .withValues() to avoid precision loss.')
+  @override
+  Color withOpacity(double opacity) => resolvedColor.withValues(alpha: opacity);
 }
